@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: 24-mcp-client
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      chat:
+        options:
+          model: gpt-4o
+    mcp:
+      client:
+        name: spring-ai-mcp-client
+        version: 0.0.1
+        toolcallback:
+          enabled: true
+        streamable-http:
+          connections:
+            travel-mcp-server:
+              url: http://localhost:8085/mcp
+
+mcp:
+  api-key-header: ${MCP_API_KEY_HEADER:X-API-Key}
+  api-key: ${MCP_API_KEY:myApiKey}

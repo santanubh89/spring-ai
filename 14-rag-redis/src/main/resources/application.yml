@@ -1,0 +1,61 @@
+#docker run -d --name redis-stack -p 6379:6379 -p 8001:8001 redis/redis-stack:latest
+spring:
+  application:
+    name: rag-app
+  profiles:
+    active: 'redis'   # switch to 'pgvector' to use PgVector store
+  shell:
+    interactive:
+      enabled: true
+    script:
+      enabled: true
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY}
+      chat:
+        options:
+          model: gpt-4
+
+---
+spring:
+  config:
+    activate:
+      on-profile: pgvector
+  autoconfigure:
+    exclude:
+      - org.springframework.ai.vectorstore.redis.autoconfigure.RedisVectorStoreAutoConfiguration
+  datasource:
+    url: jdbc:postgresql://localhost:15432/ragdb
+    username: postgres
+    password: postgres
+  ai:
+    vectorstore:
+      type: pgvector
+      pgvector:
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimension: 1536
+        initialize-schema: true
+
+---
+spring:
+  config:
+    activate:
+      on-profile: redis
+  autoconfigure:
+    exclude:
+      - org.springframework.ai.vectorstore.pgvector.autoconfigure.PgVectorStoreAutoConfiguration
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceTransactionManagerAutoConfiguration
+  ai:
+    vectorstore:
+      type: redis
+      redis:
+        index: spring-ai-index
+        prefix: "doc:"
+        initialize-schema: true
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      client-type: jedis

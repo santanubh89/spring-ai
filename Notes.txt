@@ -1,0 +1,22 @@
+Steps to Run PGVector:
+docker run -d --name postgres-pgvector -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=ragdb -p 15432:5432 pgvector/pgvector:pg17
+
+Setting up Vector DB with PostgreSQL and PGVector Extension:
+CREATE EXTENSION IF NOT EXISTS vector;
+CREATE EXTENSION IF NOT EXISTS hstore;
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+CREATE TABLE IF NOT EXISTS vector_store (
+                                            id uuid DEFAULT uuid_generate_v4() PRIMARY KEY,
+                                            content text,
+                                            metadata json,
+                                            embedding vector(1536)  -- 1536 is the default embedding dimension
+);
+
+CREATE INDEX ON vector_store USING HNSW (embedding vector_cosine_ops);
+
+Steps to Run Redis:
+docker run -d --name redis-chat-memory -p 6379:6379 redis:latest
+
+Steps to Run Redis Vector DB:
+docker run -d --name redis-stack -p 6379:6379 -p 8001:8001 redis/redis-stack:latest

@@ -1,0 +1,10 @@
+spring:
+  ai:
+    openai:
+      api-key: test-key
+    mcp:
+      client:
+        initialized: false
+        toolcallback:
+          enabled: false
+
